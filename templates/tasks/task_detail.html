@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="card bg-dark text-light border-secondary mb-4">
+        <div class="card-body">
+            <h2 class="card-title">{{ task.title }}</h2>
+            <p class="card-text text-secondary">{{ task.description }}</p>
+
+            <p>
+                Статус:
+                <span class="badge bg-primary">{{ task.status }}</span>
+            </p>
+            <p>
+                Пріоритет:
+                <span class="badge bg-secondary">{{ task.priority }}</span>
+            </p>
+
+            <a href="{% url 'tasks:task-update' task.id %}" class="btn btn-warning btn-sm">
+                Редагувати
+            </a>
+            <a href="{% url 'tasks:task-delete' task.id %}" class="btn btn-danger btn-sm">
+                Видалити
+            </a>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <h3 class="text-light">Коментарі</h3>
+
+        {% for comment in task.comments.all %}
+        <div class="card bg-dark text-light border-secondary mb-3">
+            <div class="card-body">
+
+                <p class="card-text">{{ comment.content }}</p>
+
+                {% if comment.is_image %}
+                    <img src="{{ comment.media.url }}" class="img-fluid rounded border border-secondary mb-2" alt="Зображення коментаря">
+                {% elif comment.is_video %}
+                    <video class="w-100 rounded border border-secondary mb-2" controls>
+                        <source src="{{ comment.media.url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                {% elif comment.media %}
+                    <a href="{{ comment.media.url }}" class="link-info mb-2 d-block">
+                        Завантажити файл
+                    </a>
+                {% endif %}
+
+                <small class="text-secondary d-block mb-2">Автор: {{ comment.author.username }}</small>
+
+                {% if request.user == comment.author %}
+                <div class="d-flex gap-2">
+                    <a href="{% url 'tasks:edit_comment' comment.id %}" class="btn btn-sm btn-outline-warning">
+                        Редагувати
+                    </a>
+                    <a href="{% url 'tasks:delete_comment' comment.id %}" class="btn btn-sm btn-outline-danger">
+                        Видалити
+                    </a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-secondary">Коментарі відсутні</p>
+        {% endfor %}
+    </div>
+
+    <div class="card bg-dark text-light border-secondary mb-4">
+        <div class="card-body">
+            <h4 class="card-title">Додати коментар</h4>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-primary mt-2">Додати</button>
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+
+
+

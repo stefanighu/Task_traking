@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="card bg-dark text-light border-secondary">
+        <div class="card-body">
+
+            <h2 class="card-title mb-3">
+                Видалення завдання
+            </h2>
+
+            <p class="text-secondary">
+                Ви впевнені, що хочете видалити завдання
+                <strong class="text-light">"{{ object.title }}"</strong>?
+            </p>
+
+            <form method="post" class="d-flex gap-2 mt-4">
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-danger">
+                    Так, видалити
+                </button>
+
+                <a href="{% url 'tasks:task-list' %}" class="btn btn-outline-secondary">
+                    Ні, повернутися до списку завдань
+                </a>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
